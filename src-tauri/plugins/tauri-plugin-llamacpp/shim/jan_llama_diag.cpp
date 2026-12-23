@@ -339,7 +339,15 @@ int run_one_device(int mode_in, const char * backend, const char * op_filter, co
                                              ggml_backend_dev_description(dev), total_mem / 1024 / 1024,
                                              free_mem / 1024 / 1024, true));
 
-    const bool ok = test_backend(be.get(), dev, mode, op_filter, params_filter, &out, nullptr, std::max(1, workers));
+    // `must_run` (added upstream in b12977's test_backend) makes a run that
+    // executed zero cases return false. Upstream's main() passes it when a
+    // backend was named, but we pass false on purpose: engine/diagnose.rs
+    // already turns a clean exit with no ok / not_supported cases into
+    // FamilyStatus::NoCases ("inconclusive"), and a false return here would
+    // surface the same run as a failure instead. false keeps the behaviour of
+    // the previous pin, where test_backend had no such parameter.
+    const bool ok = test_backend(be.get(), dev, mode, op_filter, params_filter, &out, nullptr, std::max(1, workers),
+                                 /* must_run */ false);
     out.flush_noise();
     out.print_backend_status(backend_status_info(ggml_backend_name(be.get()), ok ? test_status_t::OK : test_status_t::FAIL));
     // Counted over the devices that ran, not ggml's whole list as upstream's

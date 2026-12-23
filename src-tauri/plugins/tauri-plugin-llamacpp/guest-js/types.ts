@@ -23,9 +23,9 @@ export interface EngineInfo {
 
 /** Mirrors `engine::commands::EngineVersion`. */
 export interface EngineVersion {
-  /** llama.cpp's own version, e.g. "0.7.0". */
+  /** llama.cpp's own version, e.g. "1.1.1". */
   version: string
-  /** Upstream build tag the source was taken from, e.g. "b11669". */
+  /** Upstream build tag the source was taken from, e.g. "b12977". */
   tag: string
   /** The tag's build number, as a string. */
   build_number: string
